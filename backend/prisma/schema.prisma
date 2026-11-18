@@ -23,6 +23,11 @@ enum ApprovalStatus {
   REJECTED
 }
 
+enum QuizQuestionType {
+  MULTIPLE_CHOICE
+  MATCHING
+}
+
 model User {
   id                 String           @id
   name               String
@@ -45,6 +50,7 @@ model User {
   accounts           Account[]
   courses            Course[]
   lessonProgress     LessonProgress[]
+  quizAttempts       QuizAttempt[]
 
   @@map("user")
 }
@@ -118,6 +124,7 @@ model Section {
   course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
   order       Int       @default(0)
   lessons     Lesson[]
+  quiz        Quiz?
   createdAt   DateTime
   updatedAt   DateTime
   deletedAt   DateTime?
@@ -182,4 +189,84 @@ model Category {
   enrolledStudents User[]    @relation("StudentEnrollmentCategory")
 
   @@map("category")
+}
+
+model Quiz {
+  id           String         @id
+  sectionId    String         @unique
+  title        String
+  passingScore Int            @default(70)
+  createdAt    DateTime
+  updatedAt    DateTime
+  section      Section        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  questions    QuizQuestion[]
+  attempts     QuizAttempt[]
+
+  @@map("quiz")
+}
+
+model QuizQuestion {
+  id          String           @id
+  quizId      String
+  type        QuizQuestionType
+  prompt      String
+  order       Int              @default(0)
+  quiz        Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options     QuizOption[]
+  matchPairs  QuizMatchPair[]
+
+  @@unique([quizId, order])
+  @@map("quiz_question")
+}
+
+model QuizOption {
+  id         String       @id
+  questionId String
+  text       String
+  isCorrect  Boolean      @default(false)
+  order      Int          @default(0)
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, order])
+  @@map("quiz_option")
+}
+
+model QuizMatchPair {
+  id         String       @id
+  questionId String
+  leftText   String
+  rightText  String
+  rightId    String       @unique
+  order      Int          @default(0)
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, order])
+  @@map("quiz_match_pair")
+}
+
+model QuizAttempt {
+  id          String              @id
+  quizId      String
+  studentId   String
+  score       Int
+  isPassed    Boolean
+  submittedAt DateTime
+  quiz        Quiz                @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student     User                @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers     QuizAttemptAnswer[]
+
+  @@index([studentId, quizId, submittedAt])
+  @@map("quiz_attempt")
+}
+
+model QuizAttemptAnswer {
+  id         String       @id
+  attemptId  String
+  questionId String
+  answer     Json         @db.JsonB
+  isCorrect  Boolean
+  attempt    QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@map("quiz_attempt_answer")
 }

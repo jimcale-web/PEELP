@@ -17,6 +17,7 @@ import { sectionsRouter } from './routes/sections.js';
 import { lessonsRouter } from './routes/lessons.js';
 import { categoriesRouter } from './routes/categories.js';
 import { adminReportsRouter } from './routes/admin-reports.js';
+import { quizzesRouter } from './routes/quizzes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -50,6 +51,7 @@ app.use(sectionsRouter);
 app.use(lessonsRouter);
 app.use(categoriesRouter);
 app.use(adminReportsRouter);
+app.use(quizzesRouter);
 
 // Serve the built frontend (single-service Railway deployment).
 const frontendDistDir = path.resolve(__dirname, '../../frontend/dist');

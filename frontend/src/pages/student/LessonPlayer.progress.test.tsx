@@ -130,6 +130,91 @@ describe('LessonPlayer progress', () => {
     expect(await screen.findByRole('button', { name: /VIDEO/ })).toBeInTheDocument();
   });
 
+  it('shows each unlocked quiz next to its section heading', async () => {
+    const sectionWithQuiz = [{
+      ...sections[0],
+      quiz: {
+        id: 'quiz-1',
+        title: 'Getting Started Quiz',
+        passingScore: 70,
+        questionCount: 3,
+        passed: false,
+        bestScore: null,
+        attempts: 0,
+      },
+    }];
+    server.use(
+      http.get('http://localhost:5000/api/student/courses/course-1', () =>
+        HttpResponse.json({ course, hasAccess: true }),
+      ),
+      http.get('http://localhost:5000/api/student/courses/course-1/sections', () =>
+        HttpResponse.json({
+          sections: sectionWithQuiz,
+          hasAccess: true,
+          canTrackProgress: true,
+          completedLessonIds: ['lesson-1'],
+        }),
+      ),
+    );
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <MemoryRouter initialEntries={['/student/course/course-1']}>
+        <QueryClientProvider client={queryClient}>
+          <Routes>
+            <Route path="/student/course/:courseId" element={<LessonPlayer />} />
+          </Routes>
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    const quizLink = await screen.findByRole('link', { name: 'Take section quiz' });
+    expect(quizLink).toHaveAttribute('href', '/student/course/course-1/section/section-1/quiz');
+    expect(quizLink.parentElement?.parentElement).toHaveClass('lesson-player__section-heading');
+  });
+
+  it('shows a locked quiz to an enrolled student without active course access', async () => {
+    const sectionWithQuiz = [{
+      ...sections[0],
+      quiz: {
+        id: 'quiz-1',
+        title: 'Getting Started Quiz',
+        passingScore: 70,
+        questionCount: 3,
+        passed: false,
+        bestScore: null,
+        attempts: 0,
+      },
+    }];
+    server.use(
+      http.get('http://localhost:5000/api/student/courses/course-1', () =>
+        HttpResponse.json({ course, hasAccess: false }),
+      ),
+      http.get('http://localhost:5000/api/student/courses/course-1/sections', () =>
+        HttpResponse.json({
+          sections: sectionWithQuiz,
+          hasAccess: false,
+          canTrackProgress: true,
+          completedLessonIds: ['lesson-1'],
+        }),
+      ),
+    );
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <MemoryRouter initialEntries={['/student/course/course-1']}>
+        <QueryClientProvider client={queryClient}>
+          <Routes>
+            <Route path="/student/course/:courseId" element={<LessonPlayer />} />
+          </Routes>
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByLabelText('Quiz locked. Active course access is required.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Take section quiz' })).not.toBeInTheDocument();
+  });
+
   it('lets an enrolled student mark a lesson complete and incomplete', async () => {
     const user = userEvent.setup();
     const progressUpdates: { completed: boolean }[] = [];

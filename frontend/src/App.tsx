@@ -21,6 +21,8 @@ import CourseDetail from './pages/instructor/CourseDetail';
 import CourseReport from './pages/instructor/CourseReport';
 import CourseCatalog from './pages/student/CourseCatalog';
 import LessonPlayer from './pages/student/LessonPlayer';
+import SectionQuiz from './pages/student/SectionQuiz';
+import StudentQuizzes from './pages/student/StudentQuizzes';
 import './App.css';
 
 const queryClient = new QueryClient();
@@ -62,6 +64,11 @@ function App() {
             }
           />
           <Route path="/student/courses" element={<CourseCatalog />} />
+          <Route path="/student/quizzes" element={<StudentQuizzes />} />
+          <Route
+            path="/student/course/:courseId/section/:sectionId/quiz"
+            element={<SectionQuiz />}
+          />
           <Route path="/student/course/:courseId" element={<LessonPlayer />} />
           <Route
             path="/admin/users"

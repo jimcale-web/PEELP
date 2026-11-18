@@ -216,7 +216,7 @@ export default function LessonPlayer() {
   };
 
   const handleToggleLessonCompletion = async () => {
-    if (!courseId || !activeLesson || activeLesson.sectionLocked || !canTrackProgress || progressSaving) {
+    if (!courseId || !activeLesson || activeLesson.sectionLocked || !canTrackProgress || !hasAccess || progressSaving) {
       return;
     }
 
@@ -373,22 +373,57 @@ export default function LessonPlayer() {
               const isCollapsed = collapsedSections.has(section.id);
               return (
                 <div className="lesson-player__section" key={section.id}>
-                  <button
-                    type="button"
-                    className="lesson-player__section-toggle"
-                    onClick={() => toggleSection(section.id)}
-                    aria-expanded={!isCollapsed}
-                  >
-                    {isCollapsed ? (
-                      <ChevronRight size={16} aria-hidden="true" />
-                    ) : (
-                      <ChevronDown size={16} aria-hidden="true" />
+                  <div className="lesson-player__section-heading">
+                    <button
+                      type="button"
+                      className="lesson-player__section-toggle"
+                      onClick={() => toggleSection(section.id)}
+                      aria-expanded={!isCollapsed}
+                    >
+                      {isCollapsed ? (
+                        <ChevronRight size={16} aria-hidden="true" />
+                      ) : (
+                        <ChevronDown size={16} aria-hidden="true" />
+                      )}
+                      <h2>{section.title}</h2>
+                      <span className="lesson-player__section-count">
+                        {section.lessons.length} {section.lessons.length === 1 ? 'lesson' : 'lessons'}
+                      </span>
+                    </button>
+                    {section.quiz && canTrackProgress && (
+                      <div className="lesson-player__quiz">
+                        {!hasAccess
+                          || section.locked
+                          || !section.lessons.every((lesson) => completedLessonIds.has(lesson.id)) ? (
+                          <span
+                            className="lesson-player__quiz-status"
+                            title={!hasAccess
+                              ? 'Active course access is required to take this quiz.'
+                              : section.locked
+                                ? 'Pass the previous section quiz to unlock this quiz.'
+                                : `Complete all lessons to unlock ${section.quiz.title}.`}
+                            aria-label={!hasAccess
+                              ? 'Quiz locked. Active course access is required.'
+                              : section.locked
+                                ? 'Quiz locked. Pass the previous section quiz to unlock it.'
+                                : `Quiz locked. Complete all lessons to unlock ${section.quiz.title}.`}
+                          >
+                            <Lock size={14} aria-hidden="true" />
+                            <span>Locked</span>
+                          </span>
+                        ) : (
+                          <Link
+                            className="lesson-player__quiz-link"
+                            to={`/student/course/${courseId}/section/${section.id}/quiz`}
+                            aria-label={section.quiz.passed ? 'Retake section quiz' : 'Take section quiz'}
+                          >
+                            {section.quiz.passed ? 'Retake quiz' : 'Take quiz'}
+                            {section.quiz.passed && <CheckCircle2 size={15} aria-hidden="true" />}
+                          </Link>
+                        )}
+                      </div>
                     )}
-                    <h2>{section.title}</h2>
-                    <span className="lesson-player__section-count">
-                      {section.lessons.length} {section.lessons.length === 1 ? 'lesson' : 'lessons'}
-                    </span>
-                  </button>
+                  </div>
                   {!isCollapsed && (
                     <ul>
                       {section.lessons.map((lesson) => (
@@ -426,27 +461,6 @@ export default function LessonPlayer() {
                         </li>
                       ))}
                     </ul>
-                  )}
-                  {section.quiz && canTrackProgress && (
-                    <div className="lesson-player__quiz">
-                    {section.locked ? (
-                      <span className="lesson-player__quiz-status">
-                        <Lock size={14} aria-hidden="true" /> Pass the previous section quiz to unlock
-                      </span>
-                    ) : section.lessons.every((lesson) => completedLessonIds.has(lesson.id)) ? (
-                      <Link
-                        className="lesson-player__quiz-link"
-                        to={`/student/course/${courseId}/section/${section.id}/quiz`}
-                      >
-                        {section.quiz.passed ? 'Retake quiz' : 'Take section quiz'}
-                        {section.quiz.passed && <CheckCircle2 size={15} aria-label="Passed" />}
-                      </Link>
-                    ) : (
-                      <span className="lesson-player__quiz-status">
-                        Complete all lessons to unlock {section.quiz.title}
-                      </span>
-                    )}
-                    </div>
                   )}
                 </div>
               );
@@ -494,7 +508,7 @@ export default function LessonPlayer() {
                     <span className="lesson-player__lesson-progress">
                       Lesson {allLessons.findIndex((lesson) => lesson.id === activeLesson.id) + 1} of {allLessons.length}
                     </span>
-                    {canTrackProgress && (
+                    {canTrackProgress && hasAccess && (
                       <button
                         type="button"
                         className="lesson-player__complete-btn"

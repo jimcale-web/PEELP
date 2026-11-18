@@ -61,6 +61,7 @@ export default function SectionQuizBuilder({ courseId, sectionId, sectionTitle }
   const [passingScore, setPassingScore] = useState(70);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
   const queryKey = ['instructor', 'section-quiz', courseId, sectionId];
@@ -86,6 +87,7 @@ export default function SectionQuizBuilder({ courseId, sectionId, sectionTitle }
 
   const saveQuiz = async () => {
     setError('');
+    setStatus('');
     if (questions.some((question) => !question.prompt.trim())) {
       setError('Every question needs a prompt.');
       return;
@@ -111,6 +113,7 @@ export default function SectionQuizBuilder({ courseId, sectionId, sectionTitle }
       );
       queryClient.setQueryData(queryKey, response.data.quiz);
       await queryClient.invalidateQueries({ queryKey: ['instructor', 'sections', courseId] });
+      setStatus('Quiz saved.');
     } catch (saveError: unknown) {
       if (axios.isAxiosError(saveError)) {
         setError(saveError.response?.data?.error ?? 'Unable to save the quiz.');
@@ -137,6 +140,7 @@ export default function SectionQuizBuilder({ courseId, sectionId, sectionTitle }
         onClick={() => {
           setIsOpen((open) => !open);
           setError('');
+          setStatus('');
         }}
       >
         {isOpen ? 'Close quiz builder' : 'Build section quiz'}
@@ -331,6 +335,7 @@ export default function SectionQuizBuilder({ courseId, sectionId, sectionTitle }
                 </button>
               </div>
               {error && <p className="section-quiz-builder__error" role="alert">{error}</p>}
+              {status && <p className="section-quiz-builder__status" role="status">{status}</p>}
               {quizQuery.data && <p className="section-quiz-builder__hint">Students can retake this quiz until they reach the passing score.</p>}
             </>
           )}

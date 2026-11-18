@@ -122,6 +122,7 @@ describe('CourseDetail', () => {
 
       expect(screen.getByText('Set up your development environment')).toBeInTheDocument();
       expect(screen.getByText('Learn components, JSX, and hooks')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Build section quiz' })).toHaveLength(2);
     });
 
     it('renders add section button', async () => {

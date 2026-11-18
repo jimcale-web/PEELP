@@ -47,6 +47,9 @@ export default function Navbar() {
           {(!isAuthenticated || user?.role === 'STUDENT') && (
             <Link to="/student/courses" className="nav-link">Courses</Link>
           )}
+          {isAuthenticated && user?.role === 'STUDENT' && (
+            <Link to="/student/quizzes" className="nav-link">Quizzes</Link>
+          )}
           {
             <Link to="/about" className="nav-link">About</Link>
           }
@@ -101,6 +104,9 @@ export default function Navbar() {
           )}
           {(!isAuthenticated || user?.role === 'STUDENT') && (
             <Link to="/student/courses" className="nav-link-mobile">Courses</Link>
+          )}
+          {isAuthenticated && user?.role === 'STUDENT' && (
+            <Link to="/student/quizzes" className="nav-link-mobile">Quizzes</Link>
           )}
           <Link to="/about" className="nav-link-mobile">About</Link>
           {isAuthenticated && user?.role === 'STUDENT' && (

@@ -85,27 +85,21 @@ async function openCourse(page: Page, title: string) {
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 }
 
-async function createSection(page: Page, opts: { title: string; description?: string }) {
-  const { title, description } = opts;
+async function createSection(page: Page, opts: { title: string }) {
+  const { title } = opts;
 
   await page.getByRole('button', { name: /add section/i }).click();
   await page.getByLabel('Section Title').fill(title);
-  if (description) {
-    await page.getByLabel('Description').fill(description);
-  }
   await page.getByRole('button', { name: 'Create Section' }).click();
 
   await expect(headingNamed(page, title)).toBeVisible();
 }
 
-async function createLesson(section: ReturnType<typeof sectionItem>, opts: { title: string; description?: string }) {
-  const { title, description } = opts;
+async function createLesson(section: ReturnType<typeof sectionItem>, opts: { title: string }) {
+  const { title } = opts;
 
   await section.getByRole('button', { name: /add lesson/i }).click();
   await section.getByLabel('Lesson Title').fill(title);
-  if (description) {
-    await section.getByLabel('Lesson Description').fill(description);
-  }
   await section.getByRole('button', { name: 'Create Lesson' }).click();
 
   await expect(headingNamed(section.page(), title)).toBeVisible();
@@ -223,9 +217,9 @@ test.describe('Course Detail - Sections', () => {
     await expect(page.getByText('No sections yet. Create one to get started!')).toBeVisible();
 
     const sectionTitle = testCourseTitle('section');
-    await createSection(page, { title: sectionTitle, description: 'Getting started material' });
+    await createSection(page, { title: sectionTitle });
 
-    await expect(page.getByText('Getting started material')).toBeVisible();
+    await expect(headingNamed(page, sectionTitle)).toBeVisible();
   });
 
   test('shows a validation error when creating a section without a title', async ({ page }) => {
@@ -259,9 +253,9 @@ test.describe('Course Detail - Lessons', () => {
     await expect(section.getByText('No lessons yet.')).toBeVisible();
 
     const lessonTitle = testCourseTitle('lesson');
-    await createLesson(section, { title: lessonTitle, description: 'Understand the basics' });
+    await createLesson(section, { title: lessonTitle });
 
-    await expect(section.getByText('Understand the basics')).toBeVisible();
+    await expect(headingNamed(section.page(), lessonTitle)).toBeVisible();
   });
 
   test('shows a validation error when creating a lesson without a title', async ({ page }) => {

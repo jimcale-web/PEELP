@@ -72,14 +72,13 @@ export default function CourseDetail() {
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [title, setTitle] = useState('');
-  const [sectionDescription, setSectionDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [showLessonForms, setShowLessonForms] = useState<Record<string, boolean>>({});
-  const [lessonDrafts, setLessonDrafts] = useState<Record<string, { title: string; description: string }>>({});
+  const [lessonDrafts, setLessonDrafts] = useState<Record<string, { title: string }>>({});
   const [lessonErrors, setLessonErrors] = useState<Record<string, string>>({});
   const [showResourceForms, setShowResourceForms] = useState<Record<string, boolean>>({});
   const [resourceDrafts, setResourceDrafts] = useState<Record<string, { type: string; url: string; isFree: boolean }>>({});
@@ -115,11 +114,9 @@ export default function CourseDetail() {
       setSubmitting(true);
       await api.post(`/instructor/courses/${courseId}/sections`, {
         title: title.trim(),
-        description: sectionDescription.trim(),
         order: sections.length,
       });
       setTitle('');
-      setSectionDescription('');
       setShowCreateForm(false);
       await queryClient.invalidateQueries({ queryKey: ['instructor', 'sections', courseId] });
     } catch (err: unknown) {
@@ -159,7 +156,7 @@ export default function CourseDetail() {
   };
 
   const handleCreateLesson = async (sectionId: string) => {
-    const draft = lessonDrafts[sectionId] ?? { title: '', description: '' };
+    const draft = lessonDrafts[sectionId] ?? { title: '' };
     const message = draft.title.trim() ? '' : 'Lesson title is required.';
     setLessonErrors((current) => ({ ...current, [sectionId]: message }));
     if (message) {
@@ -170,10 +167,9 @@ export default function CourseDetail() {
       const sectionLessons = sections.find((section) => section.id === sectionId)?.lessons ?? [];
       await api.post(`/instructor/courses/${courseId}/sections/${sectionId}/lessons`, {
         title: draft.title.trim(),
-        description: draft.description.trim(),
         order: sectionLessons.length,
       });
-      setLessonDrafts((current) => ({ ...current, [sectionId]: { title: '', description: '' } }));
+      setLessonDrafts((current) => ({ ...current, [sectionId]: { title: '' } }));
       setShowLessonForms((current) => ({ ...current, [sectionId]: false }));
       setLessonErrors((current) => ({ ...current, [sectionId]: '' }));
       await queryClient.invalidateQueries({ queryKey: ['instructor', 'sections', courseId] });
@@ -483,6 +479,7 @@ export default function CourseDetail() {
           <div className="course-detail-info">
             {editingCourse ? (
               <form className="course-edit-form" onSubmit={handleCourseEdit}>
+                <h2 className="course-edit-heading">Edit Course Details</h2>
                 <div className="form-field">
                   <label htmlFor="course-edit-title">Course title</label>
                   <input
@@ -566,16 +563,6 @@ export default function CourseDetail() {
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="section-description">Description</label>
-              <textarea
-                id="section-description"
-                value={sectionDescription}
-                onChange={(e) => setSectionDescription(e.target.value)}
-                rows={3}
-              />
-            </div>
-
             {error && <div className="form-error">{error}</div>}
 
             <div className="form-actions">
@@ -585,7 +572,6 @@ export default function CourseDetail() {
                 onClick={() => {
                   setShowCreateForm(false);
                   setTitle('');
-                  setSectionDescription('');
                   setError('');
                 }}
               >
@@ -684,22 +670,6 @@ export default function CourseDetail() {
                                   ...current,
                                   [section.id]: {
                                     title: event.target.value,
-                                    description: current[section.id]?.description ?? '',
-                                  },
-                                }))}
-                              />
-                            </div>
-
-                            <div className="form-field">
-                              <label htmlFor={`lesson-description-${section.id}`}>Lesson Description</label>
-                              <textarea
-                                id={`lesson-description-${section.id}`}
-                                value={lessonDrafts[section.id]?.description ?? ''}
-                                onChange={(event) => setLessonDrafts((current) => ({
-                                  ...current,
-                                  [section.id]: {
-                                    title: current[section.id]?.title ?? '',
-                                    description: event.target.value,
                                   },
                                 }))}
                               />
@@ -713,7 +683,7 @@ export default function CourseDetail() {
                                 className="cancel-btn"
                                 onClick={() => {
                                   setShowLessonForms((current) => ({ ...current, [section.id]: false }));
-                                  setLessonDrafts((current) => ({ ...current, [section.id]: { title: '', description: '' } }));
+                                  setLessonDrafts((current) => ({ ...current, [section.id]: { title: '' } }));
                                   setLessonErrors((current) => ({ ...current, [section.id]: '' }));
                                 }}
                               >
