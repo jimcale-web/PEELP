@@ -59,6 +59,11 @@ Template file: [backend/.env.example](/C:/Users/hp/PEELP/backend/.env.example)
 Common variables used now:
 - `PORT`
 - `FRONTEND_URL`
+- `SENTRY_DSN` (optional Sentry backend-project DSN; leave empty to disable reporting)
+
+Set `SENTRY_DSN` in the backend deployment environment to enable server error
+reporting. The Express integration reports server errors (5xx) and leaves the
+existing error response behavior unchanged.
 
 Additional variables in template are for planned integrations.
 

@@ -46,6 +46,10 @@ Template file: [frontend/.env.example](/C:/Users/hp/PEELP/frontend/.env.example)
 
 Main variable used:
 - `VITE_API_URL` (backend API base URL)
+- `VITE_SENTRY_DSN` (optional Sentry browser-project DSN; leave empty to disable reporting)
+
+Set `VITE_SENTRY_DSN` in the frontend build environment to enable browser error
+reporting. For Railway, configure it on the frontend service and rebuild/redeploy.
 
 ## Notes
 

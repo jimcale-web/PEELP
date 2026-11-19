@@ -1,5 +1,7 @@
 import 'dotenv/config';
+import './instrument.js';
 import express from 'express';
+import * as Sentry from '@sentry/node';
 import { toNodeHandler } from 'better-auth/node';
 import path from 'path';
 import fs from 'fs';
@@ -63,6 +65,9 @@ if (fs.existsSync(frontendDistDir)) {
   });
 }
 
+if (process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
 app.use(errorHandler);
 
 app.listen(PORT, () => {

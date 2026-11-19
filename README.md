@@ -113,7 +113,11 @@ Deploy the repository as two Railway services:
    - `BETTER_AUTH_URL=https://peelp-production.up.railway.app`
    - `FRONTEND_URL=https://peaceful-emotion-production-d146.up.railway.app`
    - `NODE_ENV=production`
+   - `SENTRY_DSN` - optional backend Sentry project DSN
 4. Deploy a second service from the same repository with root directory `frontend`.
+   Set `VITE_SENTRY_DSN` to the frontend Sentry project DSN in its build
+   environment. Use the DSN from the corresponding Sentry project; leave either
+   variable unset to disable reporting for that service.
 5. `frontend/.env.production` configures `VITE_API_URL` for the deployed backend. If Railway
    variables override committed environment files, set `VITE_API_URL` to
    `https://peelp-production.up.railway.app/api` and redeploy the frontend after changing it.
