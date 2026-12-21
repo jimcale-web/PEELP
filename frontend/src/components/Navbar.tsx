@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import logo from '../assets/Option 1 · Book & Sunrise@1x.webp';
+import logo from '../assets/Iftiin Academy Sunlit Book Logo.png';
 import '../styles/Navbar.css';
 
 export default function Navbar() {
